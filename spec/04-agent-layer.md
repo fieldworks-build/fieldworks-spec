@@ -433,7 +433,7 @@ A Specialist that ends without a valid FINDINGS block (none, one missing a requi
 
 > **IMPLEMENTATION STATUS**
 >
-> *fieldworks-core provides both templates and the parser as `fieldworks.agents.verdict` as of 1.5.0, and its specialist and orchestrator prompt builders embed the blocks. Streaming detection and the missing-FINDINGS retry are host behavior: the waterworks-ai reference implementation emits each verdict as a stream event as soon as its block completes, and makes one constrained follow-up call when FINDINGS is missing.*
+> *fieldworks-core provides both templates and the parser as `fieldworks.agents.verdict` as of 1.5.0, and its specialist and orchestrator prompt builders embed the blocks. 1.8.0 implements the v0.6 parsing rules: streaming close, status qualifiers (as `status_note`) and nested bullets. Streaming detection and the missing-FINDINGS retry are host behavior: the waterworks-ai reference implementation emits each verdict as a stream event as soon as its block completes, and makes one constrained follow-up call when FINDINGS is missing.*
 
 ## Trust Mode
 
