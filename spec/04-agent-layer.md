@@ -381,9 +381,9 @@ Key observations:
 - [bullet points]
 ```
 
-`Status` and `Confidence` are required. `Confidence` is a number from 0.0 to 1.0 that reflects instrumentation quality and how strongly the evidence matches a known pattern, so a finding built on suspect bindings carries a lower one. `Key observations` is optional.
+`Status` and `Confidence` are required. `Confidence` is a number from 0.0 to 1.0 that reflects instrumentation quality and how strongly the evidence matches a known pattern, so a finding built on suspect bindings carries a lower one. `Key observations` is optional. `Status` is exactly one of the three values. Key observations are a few one-line bullets, three to five, with no sub-bullets.
 
-The block comes last, after the reasoning and evidence it summarizes.
+The block comes last, after the reasoning and evidence it summarizes. It is a summary of the analysis, not a place for it.
 
 ### SUMMARY
 
@@ -397,7 +397,7 @@ Key points:
 - [bullet points — omit the list entirely if there is nothing notable]
 ```
 
-`Status` and `Overview` are required. `Key points` is optional. The block comes first, before any per-area detail, so the conclusion is never pushed past a response length limit. A conversational follow-up that isn't a fresh overview carries no SUMMARY.
+`Status` and `Overview` are required. `Key points` is optional. `Status` is exactly one of the three values. Key points are a few one-line bullets, three to five, with no sub-bullets. The block comes first, before any per-area detail, so the conclusion is never pushed past a response length limit. That detail goes after the block, never inside it. A conversational follow-up that isn't a fresh overview carries no SUMMARY.
 
 ### Parsing
 
@@ -405,21 +405,21 @@ A conformant parser reads both blocks by these rules, which accept what models a
 
 - A block starts at a line holding only `FINDINGS:` or `SUMMARY:`. Labels are case-insensitive and may be wrapped in markdown bold (`**Status:**`).
 
-- Field lines follow the header. One blank line may sit between the fields and the bullet list. Any other blank line, or a line that is neither a field nor a bullet, ends the block.
+- Field lines follow the header. One blank line may sit between the fields and the bullet list. A line indented deeper than the list's first bullet belongs to the bullet above it: a nested bullet is part of the block but not a point, and wrapped text continues its bullet. Any other blank line, or an unindented line that is neither a field nor a bullet, ends the block.
 
 - A block missing a required field is not a verdict.
 
 - If a response holds more than one complete block, the last one is the verdict.
 
-- While a response is still streaming, a block counts only once a blank line follows it, so a half-written list is never reported. At the end of the response, the end of the text closes it too.
+- While a response is still streaming, a block counts only once a complete line after it closes it, so a half-written list is never reported. The line still being written never closes a block, and a blank line before the bullet list waits for the line after it, which may begin the list. At the end of the response, the end of the text closes it too.
 
-- A status matches its canonical spelling case-insensitively, ignoring a trailing period. Any other value is unknown.
+- A status matches its canonical spelling case-insensitively, ignoring markdown bold and a trailing period. Text after a recognized status, such as `Normal (recovered from an earlier fault episode)`, is a qualifier: the status is `Normal`, and the qualifier is not part of it. A block whose status is any other value is not a verdict.
 
-The parsed verdict carries the block kind, status, confidence (FINDINGS), overview (SUMMARY), the bullet points, and the exact block text, so a reader holding the response can show the prose without repeating the block.
+The parsed verdict carries the block kind, status, any qualifier written after the status, confidence (FINDINGS), overview (SUMMARY), the top-level bullet points, and the exact block text, so a reader holding the response can show the prose without repeating the block.
 
 ### A missing verdict
 
-A Specialist that ends without a FINDINGS block has not finished. The host must try once to obtain one, and the reference implementation makes a single follow-up call that is constrained to begin the block. If that also fails, the Specialist's status is unknown and is reported that way. It is never left out of a combined status and never shown as Normal.
+A Specialist that ends without a valid FINDINGS block (none, one missing a required field, or one whose status is not one of the three) has not finished. The host must try once to obtain one, and the reference implementation makes a single follow-up call that is constrained to begin the block. If that also fails, the Specialist's status is unknown and is reported that way. It is never left out of a combined status and never shown as Normal.
 
 ### Where verdicts go
 
