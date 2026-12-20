@@ -1,3 +1,6 @@
 build/
 spec/.build.typ
 .DS_Store
+
+# Claude Code session state (test lock)
+.claude/state/
