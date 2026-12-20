@@ -1,6 +1,6 @@
 # Plan: Parsing rules for streamed blocks, status qualifiers and nested bullets
 
-Issue: #25 · Status: accepted · Accepted: 2026-12-20
+Issue: #25 · Status: done · Accepted: 2026-12-20
 
 ## Intent
 Part III's Verdict Blocks "Parsing" rules let a parser report verdicts hosts can't use:
@@ -59,3 +59,6 @@ No other section changes. The Status section already says "a status outside thes
 - Each changed rule matches a fieldworks-core 1.8.0 test: `test_stream_cut_never_closes_a_block`, `test_stream_overview_only_summary_waits_for_the_line_after_the_blank`, `test_status_with_a_qualifier_keeps_the_status_and_the_note`, `test_unknown_status_is_not_a_verdict`, `test_nested_bullets_stay_in_the_block_but_are_not_points` and `test_wrapped_bullet_text_is_not_a_point`. The PR lists them.
 
 ## Changes during build
+- The wording went in as planned. `scripts/verify.sh`: links OK, PDF built, `VERIFY OK`.
+- The PDF check used pypdfium2 (via `uv run --with pypdfium2`) to render pages 54–55, Verdict Blocks through "Where verdicts go", because poppler isn't installed. The changed bullets and inline code spans render cleanly.
+- fieldworks-core 1.8.0 was published to PyPI on 2026-12-20, before this build, so the release PR's status note can name it.
