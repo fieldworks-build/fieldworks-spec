@@ -1,8 +1,8 @@
 # Versioning
 
 ```text
-Current version: 0.5
-November 2026  ·  Sean Slavin  ·  fieldworks.build
+Current version: 0.6
+December 2026  ·  Sean Slavin  ·  fieldworks.build
 ```
 
 ## Version Numbering
@@ -26,10 +26,21 @@ FieldWorks uses semantic versioning. Version numbers follow the pattern MAJOR.MI
 | `0.3` | `2026-11` | Brought the spec up to date with what shipped since v0.2: tool annotations and result shapes in Part I, the four-mode trust ladder and reactive mode in Part III, the knowledge store and memory tool contract in Part IV, operator identity, and a new Part V for multi-plant deployments. |
 | `0.4` | `2026-11` | Defined the FINDINGS and SUMMARY verdict blocks in Part III as the agent layer's output contract. |
 | `0.5` | `2026-11` | Moved trust mode configuration into topology.yaml, defined the startup trust mode record, and defined the `decision`, `operator_id` and `auth_method` combinations that tell an operator's approval from the trust mode's. |
+| `0.6` | `2026-12` | Tightened the verdict block parsing rules in Part III: streamed blocks close only on complete lines, a status may carry a qualifier but is otherwise one of the three, and nested bullets are not points. |
 
 New versions will be listed here as the spec evolves. Each entry links to the changelog below for detail on what changed.
 
 ## Changelog
+
+**v0.6 — December 2026**
+
+Part III — Verdict Blocks parsing, as decided in fieldworks-spec#25. While a response streams, a block counts only once a complete line after it closes it: the line still being written never closes a block, and a blank line before the bullet list waits for the line after it. Text after a recognized status, such as `Normal (recovered from an earlier fault episode)`, is a qualifier and not part of the status, and a block whose status is any other value is not a verdict. A line indented under a bullet belongs to that bullet: a nested bullet is part of the block but not a point. The parsed verdict carries the qualifier.
+
+Part III — FINDINGS and SUMMARY now say `Status` is exactly one of the three values and the key observations or key points are three to five one-line bullets with no sub-bullets, with the analysis outside the block. A missing verdict now means no valid FINDINGS block, so the host's one follow-up call also covers a block with a free-text status.
+
+Part III — implementation status note updated: fieldworks-core 1.8.0 implements these rules.
+
+A qualified status that v0.5 called unknown now parses as one of the three, and a parser that follows v0.5's streaming rule reports some blocks earlier than v0.6 allows. Both change what a conformant parser returns. Under the v0.x policy above, this ships as a minor release.
 
 **v0.5 — November 2026**
 
@@ -116,6 +127,7 @@ The waterworks-ai reference implementation tracks the current spec version. The 
 | `0.3` | 2026-11 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.3.0 implements the conformance suite, trust dispatch and the memory clients. It does not yet record `auth_method` or the dispatch disposition, or provide Part V. waterworks-ai 3.3.0 implements reactive mode, the memory server and the enterprise layer. Its action path does not yet use fieldworks-core's trust layer or record `operator_id`. |
 | `0.4` | 2026-11 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.5.0 adds the Part V enterprise layer (1.4.0) and the Verdict Blocks templates and parser. It does not yet record `auth_method` or the dispatch disposition, or load `facility.trust_mode`. waterworks-ai 3.4.0 runs its enterprise layer and verdict parsing on fieldworks-core, meeting Part V's validation, federated-read and audit rules. Its action path does not yet use fieldworks-core's trust layer or record `operator_id`. |
 | `0.5` | 2026-11 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.6.0 reads `facility.trust_mode`, writes the `trust_mode_configured` record, and records `auth_method` on action events, refusing a record whose `decision`, `operator_id` and `auth_method` disagree. waterworks-ai 3.5.0 records an honest `operator_id` and `auth_method` on every operator decision, checked by fieldworks-core, and writes the startup record. Its approval flow and action table are still its own, and it always runs SUPERVISED. It logs any other configured mode but does not honor it. |
+| `0.6` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.8.0 implements the v0.6 verdict parsing rules, and 1.7.0 added the adapter conformance checks Part II lists. waterworks-ai 3.7.0 requires fieldworks-core 1.8.0 in chat-ui and its enterprise services, so its verdict parsing follows v0.6, and its single-agent prompt carries the FINDINGS and SUMMARY instructions. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 
 ### Breaking change policy
 
