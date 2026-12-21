@@ -12,7 +12,7 @@ The FieldWorks Framework Specification: the normative contract for protocol adap
 
 **Contract changes cross repos.** The spec states a contract; fieldworks-core and fieldworks-adapters implement it; fieldworks-examples and waterworks-ai consume it. A plan names the implementing issues under "Other repos", and the text says what an implementation must do, never only what one implementation happens to do.
 
-Hooks in `.claude/hooks/` read `.claude/workflow.json`: `build/` (generated PDFs) and `archive/` (the released v0.1 and v0.2 PDFs) are never edited.
+The skills and hooks come from the `dev-workflow` plugin, which `.claude/settings.json` enables. Install it once per machine: `claude plugin marketplace add smslavin/dev-workflow`, then `claude plugin install dev-workflow@dev-workflow`. Its hooks read `.claude/workflow.json`: `build/` (generated PDFs) and `archive/` (the released v0.1 and v0.2 PDFs) are never edited.
 
 ## Content PRs and release PRs
 
