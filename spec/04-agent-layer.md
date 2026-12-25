@@ -371,7 +371,7 @@ When a verdict covers several things, its status is the most severe among them: 
 
 ### FINDINGS
 
-Every Specialist, and the Historian, ends its response with:
+Every Specialist, and the Historian, ends its response with the block below. The one exception is a conversational follow-up (see Follow-up turns).
 
 ```text
 FINDINGS:
@@ -397,7 +397,21 @@ Key points:
 - [bullet points — omit the list entirely if there is nothing notable]
 ```
 
-`Status` and `Overview` are required. `Key points` is optional. `Status` is exactly one of the three values. Key points are a few one-line bullets, three to five, with no sub-bullets. The block comes first, before any per-area detail, so the conclusion is never pushed past a response length limit. That detail goes after the block, never inside it. A conversational follow-up that isn't a fresh overview carries no SUMMARY.
+`Status` and `Overview` are required. `Key points` is optional. `Status` is exactly one of the three values. Key points are a few one-line bullets, three to five, with no sub-bullets. The block comes first, before any per-area detail, so the conclusion is never pushed past a response length limit. That detail goes after the block, never inside it. A conversational follow-up that isn't a fresh overview carries no SUMMARY (see Follow-up turns).
+
+### Follow-up turns
+
+A follow-up turn is an operator's further question in a conversation where the same agent already gave its answer, such as "is flow still dropping?" after a diagnosis. The agent answers that question. It doesn't repeat the diagnosis.
+
+A follow-up turn carries a verdict block in two cases:
+
+- What the agent found changes the status last reported in the conversation.
+
+- The operator asks for a new diagnosis or overview.
+
+Otherwise it carries no block, and the last reported status stands. A host changes a displayed status only from a turn that carries a verdict. It never infers one from the prose.
+
+A Specialist that Cascade dispatches for a diagnosis is not on a follow-up turn, even when the operator's question is one. It always ends with FINDINGS.
 
 ### Parsing
 
@@ -420,6 +434,8 @@ The parsed verdict carries the block kind, status, any qualifier written after t
 ### A missing verdict
 
 A Specialist that ends without a valid FINDINGS block (none, one missing a required field, or one whose status is not one of the three) has not finished. The host must try once to obtain one, and the reference implementation makes a single follow-up call that is constrained to begin the block. If that also fails, the Specialist's status is unknown and is reported that way. It is never left out of a combined status and never shown as Normal.
+
+A follow-up turn without a block is not a missing verdict, and the host doesn't ask for one.
 
 ### Where verdicts go
 
