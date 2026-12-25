@@ -1,7 +1,7 @@
 # Versioning
 
 ```text
-Current version: 0.6
+Current version: 0.7
 December 2026  ·  Sean Slavin  ·  fieldworks.build
 ```
 
@@ -27,10 +27,19 @@ FieldWorks uses semantic versioning. Version numbers follow the pattern MAJOR.MI
 | `0.4` | `2026-11` | Defined the FINDINGS and SUMMARY verdict blocks in Part III as the agent layer's output contract. |
 | `0.5` | `2026-11` | Moved trust mode configuration into topology.yaml, defined the startup trust mode record, and defined the `decision`, `operator_id` and `auth_method` combinations that tell an operator's approval from the trust mode's. |
 | `0.6` | `2026-12` | Tightened the verdict block parsing rules in Part III: streamed blocks close only on complete lines, a status may carry a qualifier but is otherwise one of the three, and nested bullets are not points. |
+| `0.7` | `2026-12` | Defined follow-up turns in Part III: when an answer to an operator's further question carries a verdict block, and what the host does when it carries none. |
 
 New versions will be listed here as the spec evolves. Each entry links to the changelog below for detail on what changed.
 
 ## Changelog
+
+**v0.7 — December 2026**
+
+Part III — new subsection in Verdict Blocks: Follow-up turns, as decided in fieldworks-spec#30. When an operator asks a further question in the same conversation, the agent answers that question instead of repeating its diagnosis. The answer carries a verdict block only if the agent's findings change the last reported status, or if the operator asks for a new diagnosis or overview. Otherwise the last reported status stands, and the host neither asks for a missing block nor infers a status from the prose. A Specialist that Cascade dispatches for a diagnosis still always ends with FINDINGS.
+
+Part III — implementation status note updated: fieldworks-core 1.9.0 provides the follow-up instruction, and waterworks-ai 3.8.0 uses it.
+
+v0.6 made FINDINGS mandatory on every Specialist response, so a host that follows it treats a follow-up without a block as a missing verdict and asks again. Under v0.7 that host is not conformant. Under the v0.x policy above, this ships as a minor release.
 
 **v0.6 — December 2026**
 
@@ -128,6 +137,7 @@ The waterworks-ai reference implementation tracks the current spec version. The 
 | `0.4` | 2026-11 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.5.0 adds the Part V enterprise layer (1.4.0) and the Verdict Blocks templates and parser. It does not yet record `auth_method` or the dispatch disposition, or load `facility.trust_mode`. waterworks-ai 3.4.0 runs its enterprise layer and verdict parsing on fieldworks-core, meeting Part V's validation, federated-read and audit rules. Its action path does not yet use fieldworks-core's trust layer or record `operator_id`. |
 | `0.5` | 2026-11 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.6.0 reads `facility.trust_mode`, writes the `trust_mode_configured` record, and records `auth_method` on action events, refusing a record whose `decision`, `operator_id` and `auth_method` disagree. waterworks-ai 3.5.0 records an honest `operator_id` and `auth_method` on every operator decision, checked by fieldworks-core, and writes the startup record. Its approval flow and action table are still its own, and it always runs SUPERVISED. It logs any other configured mode but does not honor it. |
 | `0.6` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.8.0 implements the v0.6 verdict parsing rules, and 1.7.0 added the adapter conformance checks Part II lists. waterworks-ai 3.7.0 requires fieldworks-core 1.8.0 in chat-ui and its enterprise services, so its verdict parsing follows v0.6, and its single-agent prompt carries the FINDINGS and SUMMARY instructions. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
+| `0.7` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. As of 1.0.8, mqtt-mcp reports a value the broker retained as uncertain instead of good, as Part I's definition of quality requires. fieldworks-core 1.9.0 provides the follow-up instruction. waterworks-ai 3.8.0 requires fieldworks-core 1.9.0 in chat-ui and its enterprise services, and follows the follow-up rules in single-agent, multi-agent and enterprise conversations. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 
 ### Breaking change policy
 
