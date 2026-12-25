@@ -220,7 +220,7 @@ A reading counts as live when its quality is good, or when it is uncertain with 
 
 > **IMPLEMENTATION STATUS**
 >
-> *fieldworks-core puts these rules in its Specialist and orchestrator prompts as of 1.10.0. Smaller models don't follow them reliably from the prompt alone, so its `LiveSignals` also writes a short note, naming the signals with no live reading, for the host to place beside a Specialist's tool results and in Cascade's input. mqtt-mcp and opcua-mcp report `stale` as of 1.1.0.*
+> *fieldworks-core puts these rules in its Specialist and orchestrator prompts as of 1.10.0. Smaller models don't follow them reliably from the prompt alone, so its `LiveSignals` also writes a short note, naming the signals with no live reading, for the host to place beside a Specialist's tool results and in Cascade's input. mqtt-mcp and opcua-mcp report `stale` as of 1.1.0. The waterworks-ai reference application uses the prompts and the notes as of 3.9.0.*
 
 ### Historian
 
