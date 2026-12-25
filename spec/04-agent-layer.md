@@ -218,6 +218,10 @@ A reading counts as live when its quality is good, or when it is uncertain with 
 
 > A device that publishes only when its value changes can be healthy and still look silent. The framework has no way to mark such a device yet, so a unit whose only signals behave this way reads as `Anomaly Detected`.
 
+> **IMPLEMENTATION STATUS**
+>
+> *fieldworks-core puts these rules in its Specialist and orchestrator prompts as of 1.10.0. Smaller models don't follow them reliably from the prompt alone, so its `LiveSignals` also writes a short note, naming the signals with no live reading, for the host to place beside a Specialist's tool results and in Cascade's input. mqtt-mcp and opcua-mcp report `stale` as of 1.1.0.*
+
 ### Historian
 
 Time dimension specialist. Consulted on demand.

@@ -1,6 +1,6 @@
 # FieldWorks Framework Specification
 
-**Version 0.7 — December 2026**
+**Version 0.8 — December 2026**
 
 The normative reference for FieldWorks-conformant protocol adapters, plant topology definitions, agent behavior, and memory architecture.
 
@@ -97,8 +97,8 @@ fieldworks test-adapter --command "opcua-mcp" --host 127.0.0.1 --port 4840
 
 | Repo | Language | Status |
 |---|---|---|
-| [fieldworks-core](https://github.com/fieldworks-build/fieldworks-core) | Python | 1.9.0, v0.7 except as noted in Compatibility |
-| [fieldworks-adapters](https://github.com/fieldworks-build/fieldworks-adapters) | Rust | 1.0.5+ conforms to v0.3 Part I: mqtt-mcp, opcua-mcp, modbus-mcp |
+| [fieldworks-core](https://github.com/fieldworks-build/fieldworks-core) | Python | 1.10.0, v0.8 except as noted in Compatibility |
+| [fieldworks-adapters](https://github.com/fieldworks-build/fieldworks-adapters) | Rust | 1.0.5+ conforms to v0.3 Part I, and 1.1.0 reports `stale` (v0.8): mqtt-mcp, opcua-mcp, modbus-mcp |
 
 ---
 
@@ -106,6 +106,7 @@ fieldworks test-adapter --command "opcua-mcp" --host 127.0.0.1 --port 4840
 
 | Version | Date | Summary |
 |---|---|---|
+| 0.8 | 2026-12 | Added the optional `stale` field to readings, and defined what an agent does with an old one. |
 | 0.7 | 2026-12 | Defined follow-up turns in Part III: when an answer carries a verdict block, and when the last status stands. |
 | 0.6 | 2026-12 | Tightened the verdict block parsing rules in Part III: streaming close, status qualifiers, nested bullets. |
 | 0.5 | 2026-11 | Moved trust mode configuration to topology.yaml and defined how a record names who approved an action. |
