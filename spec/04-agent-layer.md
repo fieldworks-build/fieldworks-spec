@@ -132,6 +132,8 @@ What Cascade does not do
 
 - Make diagnostic judgments that belong to a Specialist.
 
+- Report old data as the present. A fault found only in data that has stopped, including one the Historian found, is history and not the current status. A live fault elsewhere still sets the overall status.
+
 - Return findings without logging them.
 
 ### Specialist
@@ -193,6 +195,28 @@ def build_specialist_prompt(process_area, equipment_instances, equipment_types):
 ```
 
 The output is a system prompt that is the Specialist's complete operating context. A water treatment plant with three process areas produces three Specialists. A refinery with twelve process areas produces twelve. The framework code does not change.
+
+#### Old readings
+
+A reading is evidence about the present only if it is live. The optional `stale` field in the VQT envelope (Part I) says whether it is, and a Specialist treats each case differently:
+
+| Reading | What the Specialist does |
+|:---|:---|
+| `stale: true` | Reports it as the last known value, never as the current one. It never decides a status. |
+| Quality uncertain, `stale: false` | Uses it, and says the quality is uncertain. It may show a fault in progress. |
+| Quality uncertain, no `stale` | Says the value may be old. It doesn't decide a status alone. |
+
+A reading with quality bad is not used for decisions, whatever its `stale` field says.
+
+A reading counts as live when its quality is good, or when it is uncertain with `stale: false`. From that:
+
+- **A unit with no live reading** is `Anomaly Detected`, never `Normal` or `Fault Detected`, because nothing is known about its present condition. Its first key observation says there is no live reading. Its confidence should be 0.3 or lower. The last known values may follow as history.
+
+- **A unit with some live readings** is judged on those. The Specialist names the signals that are missing.
+
+- **A verdict that covers several units** takes the most severe status, as always. When a live fault sets it, the confidence is that fault's, and the key observations still name any unit with no live reading.
+
+> A device that publishes only when its value changes can be healthy and still look silent. The framework has no way to mark such a device yet, so a unit whose only signals behave this way reads as `Anomaly Detected`.
 
 ### Historian
 
@@ -364,10 +388,12 @@ Both blocks carry one of three statuses, ordered from least to most severe:
 | Status | Meaning |
 |:---|:---|
 | `Normal` | Nothing outside expected operation. |
-| `Anomaly Detected` | Something is outside expected operation, without a confirmed fault. |
+| `Anomaly Detected` | Something is outside expected operation, without a confirmed fault, or a unit has no live reading (see Old readings). |
 | `Fault Detected` | A fault is confirmed or strongly indicated. |
 
 When a verdict covers several things, its status is the most severe among them: one unit at `Fault Detected` makes a process area `Fault Detected`. Anything without a valid verdict, such as an agent that returned none or a status outside these three, is *unknown*. Unknown is never Normal: it ranks at least `Anomaly Detected` when statuses are combined.
+
+A unit with no live reading is not unknown. Its Specialist returned a valid verdict, and that verdict is `Anomaly Detected`.
 
 ### FINDINGS
 

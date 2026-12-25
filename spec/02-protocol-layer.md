@@ -81,6 +81,24 @@ Field definitions
 
 Quality is not optional. If the underlying protocol does not provide quality information natively, the adapter must infer it. A value received from a disconnected or timed-out source is bad. A value that exceeds the configured engineering range is uncertain. A value received normally from a healthy source is good.
 
+### Old values
+
+`uncertain` covers two different cases: a value that may be old, and a live value that is doubtful, such as one outside its engineering range. The first says nothing about the present. The second may be a fault in progress. An optional sixth field tells them apart:
+
+| Field | Type | Required | Description |
+|:---|:---|:---|:---|
+| `stale` | boolean | no | `true`: the value was not received from the source during this read, for example an MQTT retained message or a cached value. `false`: the adapter knows the value is current. Omitted: the adapter can't tell. |
+
+- A value with `stale: true` has quality uncertain or bad, never good.
+
+- An adapter that doesn't know whether a value is current omits the field. It never guesses `false`.
+
+- The timestamp of a stale value may be the time the adapter received it, not the time it was measured. A recent timestamp doesn't make a stale value current.
+
+- Anything that stores readings must not record a stale value as a new sample. Doing so gives an old value a new time, and a signal that has stopped then looks alive in its history.
+
+Part III says how an agent treats each case (see Old readings).
+
 ## Error Handling
 
 All tools return structured errors. Adapters must never throw unhandled exceptions that surface raw protocol errors to the agent layer. All protocol-specific errors are caught, translated, and returned in the standard error envelope.
@@ -183,7 +201,7 @@ scan (MQTT) discovers active topics by subscribing to a wildcard pattern and col
 |:---|:---|
 | **Description** | Protocol-native address space exploration. |
 | **Parameters** | `node_id` (string, optional) — (OPC-UA) Starting node for traversal. Defaults to root Objects node.<br>`topic_pattern` (string, optional) — (MQTT) Wildcard subscription pattern. Default #.<br>`scan_duration_ms` (integer, optional) — (MQTT) Observation window duration. Default 5000.<br>`depth` (integer, optional) — (OPC-UA) Maximum traversal depth. Default 3. Use -1 for unlimited. |
-| **Returns** | Object wrapping an array of discovered nodes or topics with available metadata: { entries: [ ... ] } |
+| **Returns** | Object wrapping an array of discovered nodes or topics with available metadata: { entries: [ ... ] }. An entry that carries a value may also carry `stale`, with the meaning it has in the VQT envelope. |
 
 #### `get_topic_tree` / `get_node_tree`
 

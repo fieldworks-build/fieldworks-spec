@@ -736,6 +736,8 @@ The Specialist agent design in Part III addresses directly what happens when a d
 
 - A Specialist that cannot read a bound tag due to quality bad or connection error reports the gap explicitly. It does not silently exclude the attribute from its reasoning.
 
+- A Specialist whose reading is old, not live, reports it as the last known value and never as the current one (see Old readings in Part III).
+
 - A Specialist reasoning against an inferred binding qualifies its conclusion. It may diagnose but it notes the confidence limitation.
 
 - A Specialist reasoning against a suspect binding treats the signal as corroborating evidence only, not primary evidence. A diagnosis does not rest on a suspect signal alone.

@@ -1,6 +1,6 @@
 # Plan: Say what an agent does with an old reading
 
-Issue: #33 · Status: accepted · Accepted: 2026-12-25
+Issue: #33 · Status: done · Accepted: 2026-12-25
 
 ## Intent
 Part III doesn't say what an agent does when a unit's only readings are old, and `uncertain`
@@ -81,3 +81,7 @@ apart, and say how a Specialist and Cascade treat each.
   and partly silent.
 
 ## Changes during build
+- Defined a live reading (good, or `uncertain` with `stale: false`), so two implementations
+  can't disagree about which units are silent.
+- Said how one verdict covers a silent unit and a live fault in the same area.
+- Rendered and read the changed PDF pages (18, 21, 44, 49, 50, 54, 55): tables and bullets are clean.
