@@ -1,7 +1,7 @@
 # Versioning
 
 ```text
-Current version: 0.7
+Current version: 0.8
 December 2026  ·  Sean Slavin  ·  fieldworks.build
 ```
 
@@ -28,10 +28,23 @@ FieldWorks uses semantic versioning. Version numbers follow the pattern MAJOR.MI
 | `0.5` | `2026-11` | Moved trust mode configuration into topology.yaml, defined the startup trust mode record, and defined the `decision`, `operator_id` and `auth_method` combinations that tell an operator's approval from the trust mode's. |
 | `0.6` | `2026-12` | Tightened the verdict block parsing rules in Part III: streamed blocks close only on complete lines, a status may carry a qualifier but is otherwise one of the three, and nested bullets are not points. |
 | `0.7` | `2026-12` | Defined follow-up turns in Part III: when an answer to an operator's further question carries a verdict block, and what the host does when it carries none. |
+| `0.8` | `2026-12` | Added the optional `stale` field to readings in Part I, and defined in Part III what an agent does with an old one: it is never reported as current and never decides a status. |
 
 New versions will be listed here as the spec evolves. Each entry links to the changelog below for detail on what changed.
 
 ## Changelog
+
+**v0.8 — December 2026**
+
+Part I — new subsection in The VQT Response Envelope: Old values, as decided in fieldworks-spec#33. A reading may carry an optional `stale` field, which tells an old value from a live, doubtful one. Quality `uncertain` still covers both. A stale value is never good, an adapter that can't tell omits the field, and anything that stores readings must not record a stale value as a new sample. `browse` and `scan` entries that carry a value may carry `stale` too.
+
+Part II — the missing attribute rules point to Part III for a reading that is old.
+
+Part III — new subsection under Specialist: Old readings. It defines a live reading, and what a Specialist does with each kind. A unit with no live reading is `Anomaly Detected`, with a recommended confidence of 0.3 or lower. A unit with some live readings is judged on those. Cascade reports a fault found only in data that has stopped as history. The verdict block format and the three statuses don't change.
+
+Part III — implementation status note added for Old readings.
+
+The new field is optional, so an adapter that conforms to v0.7 still conforms. An agent that bases a status on an old value, or a pipeline that stores one as a new sample, conformed to v0.7 and doesn't conform to v0.8. Under the v0.x policy above, this ships as a minor release.
 
 **v0.7 — December 2026**
 
@@ -138,6 +151,7 @@ The waterworks-ai reference implementation tracks the current spec version. The 
 | `0.5` | 2026-11 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.6.0 reads `facility.trust_mode`, writes the `trust_mode_configured` record, and records `auth_method` on action events, refusing a record whose `decision`, `operator_id` and `auth_method` disagree. waterworks-ai 3.5.0 records an honest `operator_id` and `auth_method` on every operator decision, checked by fieldworks-core, and writes the startup record. Its approval flow and action table are still its own, and it always runs SUPERVISED. It logs any other configured mode but does not honor it. |
 | `0.6` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.8.0 implements the v0.6 verdict parsing rules, and 1.7.0 added the adapter conformance checks Part II lists. waterworks-ai 3.7.0 requires fieldworks-core 1.8.0 in chat-ui and its enterprise services, so its verdict parsing follows v0.6, and its single-agent prompt carries the FINDINGS and SUMMARY instructions. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 | `0.7` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. As of 1.0.8, mqtt-mcp reports a value the broker retained as uncertain instead of good, as Part I's definition of quality requires. fieldworks-core 1.9.0 provides the follow-up instruction. waterworks-ai 3.8.0 requires fieldworks-core 1.9.0 in chat-ui and its enterprise services, and follows the follow-up rules in single-agent, multi-agent and enterprise conversations. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
+| `0.8` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I, with one exception: opcua-mcp's `get_node_tree` returns values without quality or timestamp. As of 1.1.0, mqtt-mcp and opcua-mcp report `stale`. fieldworks-core 1.10.0 puts the old-reading rules in its Specialist and orchestrator prompts, provides the notes that name signals with no live reading, and checks `stale` in the adapter conformance suite. waterworks-ai 3.8.0 follows the v0.7 follow-up rules, but not yet the old-reading rules. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 
 ### Breaking change policy
 
