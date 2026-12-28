@@ -1,7 +1,7 @@
 # Versioning
 
 ```text
-Current version: 0.8
+Current version: 0.9
 December 2026  ·  Sean Slavin  ·  fieldworks.build
 ```
 
@@ -29,10 +29,29 @@ FieldWorks uses semantic versioning. Version numbers follow the pattern MAJOR.MI
 | `0.6` | `2026-12` | Tightened the verdict block parsing rules in Part III: streamed blocks close only on complete lines, a status may carry a qualifier but is otherwise one of the three, and nested bullets are not points. |
 | `0.7` | `2026-12` | Defined follow-up turns in Part III: when an answer to an operator's further question carries a verdict block, and what the host does when it carries none. |
 | `0.8` | `2026-12` | Added the optional `stale` field to readings in Part I, and defined in Part III what an agent does with an old one: it is never reported as current and never decides a status. |
+| `0.9` | `2026-12` | Added an optional `Affected units` line to FINDINGS in Part III. Incidents go only to those units, and an incident record lists them apart from the units a session examined. |
 
 New versions will be listed here as the spec evolves. Each entry links to the changelog below for detail on what changed.
 
 ## Changelog
+
+**v0.9 — December 2026**
+
+Part III — FINDINGS has an optional line, `Affected units`, as decided in fieldworks-spec#38. It names every unit whose own condition is not Normal, and the parsing rules say how to read it. A block without the line is still valid. The three statuses don't change.
+
+Part III — a host that sends a question to several Specialists tells each one which process area and units are its part.
+
+Part III — Where verdicts go says which units a host shows a status on. Without usable affected units, it shows the status on the whole area.
+
+Part III — in the incident record, `equipment` lists the units the session examined, and a new optional field, `affected_units`, lists the ones it found a problem on, as decided in fieldworks-spec#39. `status` uses the verdict's own spelling, not lowercase.
+
+Part III — implementation status notes updated for Verdict Blocks and the audit trail.
+
+Part IV — the host writes one Incident for each affected unit, and none when a finding names no usable units. It used to write them for all the equipment a Specialist covers, which gave healthy units a fault history.
+
+Agents, verdict blocks and incident records that conform to v0.8 stay valid. Some hosts don't: one that writes Incidents for all covered equipment, sends several Specialists the bare question, lists only affected units in `equipment`, or writes a record's `status` in lowercase conformed to v0.8 and doesn't conform to v0.9. Under the v0.x policy above, this ships as a minor release.
+
+Upgrade everything that parses verdicts before any prompt asks for the new line. A v0.8 parser ends the block there: it keeps the status and confidence and loses the key observations.
 
 **v0.8 — December 2026**
 
@@ -152,6 +171,7 @@ The waterworks-ai reference implementation tracks the current spec version. The 
 | `0.6` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. fieldworks-core 1.8.0 implements the v0.6 verdict parsing rules, and 1.7.0 added the adapter conformance checks Part II lists. waterworks-ai 3.7.0 requires fieldworks-core 1.8.0 in chat-ui and its enterprise services, so its verdict parsing follows v0.6, and its single-agent prompt carries the FINDINGS and SUMMARY instructions. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 | `0.7` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I. As of 1.0.8, mqtt-mcp reports a value the broker retained as uncertain instead of good, as Part I's definition of quality requires. fieldworks-core 1.9.0 provides the follow-up instruction. waterworks-ai 3.8.0 requires fieldworks-core 1.9.0 in chat-ui and its enterprise services, and follows the follow-up rules in single-agent, multi-agent and enterprise conversations. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 | `0.8` | 2026-12 | fieldworks-adapters 1.0.5 and later conform to Part I, with one exception: before 1.1.1, opcua-mcp's `get_node_tree` returns values without quality or timestamp. As of 1.1.0, mqtt-mcp and opcua-mcp report `stale`. fieldworks-core 1.10.0 puts the old-reading rules in its Specialist and orchestrator prompts, provides the notes that name signals with no live reading, and checks `stale` in the adapter conformance suite. waterworks-ai 3.9.0 requires fieldworks-core 1.10.0 in chat-ui and the 1.1.0 adapters, and follows the old-reading rules in single-agent, multi-agent and enterprise diagnoses. Its reactive monitor still raises alarms from values the broker retained. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
+| `0.9` | 2026-12 | fieldworks-adapters conform to Part I as for v0.8. fieldworks-core 1.13.0 puts the `Affected units` line in its FINDINGS template, parses it, and provides the note that tells a Specialist its part of a question. Its prompt doesn't say that a unit with no live reading is affected, and it excludes units that only feel a fault's effects, even if their own readings are abnormal. waterworks-ai 3.10.0 requires fieldworks-core 1.13.0 in chat-ui, sends that note, and writes Incidents only for the affected units. Its incident records don't yet carry `affected_units`, their `equipment` misses units read by a call that names none, and they hold unit names instead of IDs. Its reactive monitor still raises alarms from values the broker retained. Its approval flow and action table are still its own, and it always runs SUPERVISED. |
 
 ### Breaking change policy
 
