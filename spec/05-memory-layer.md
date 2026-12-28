@@ -48,7 +48,7 @@ The static layer mirrors the topology model from Part II. Every node type and re
 
 ### The dynamic layer
 
-The dynamic layer accumulates operational history. The host writes it on defined triggers: an Incident for each finding that is not Normal, and an Observation when an operator confirms an insight (see The Memory Lifecycle). It makes the plant model temporal. Not just what the plant is, but what has happened to it and what decisions have been made about it.
+The dynamic layer accumulates operational history. The host writes it on defined triggers: an Incident for each unit affected by a finding that is not Normal, and an Observation when an operator confirms an insight (see The Memory Lifecycle). It makes the plant model temporal. Not just what the plant is, but what has happened to it and what decisions have been made about it.
 
 ```cypher
 // Node tables — static layer
@@ -336,7 +336,9 @@ Specialists read live and historical data from the protocol adapters and InfluxD
 
 Specialists return findings to Cascade. Cascade synthesizes and returns the response to the operator.
 
-For each specialist whose finding is not Normal, the host writes an Incident node via `record_incident` for the equipment that specialist covers, carrying the session, the diagnosis, the status and the confidence.
+For each specialist whose finding is not Normal, the host writes one Incident node via `record_incident` for each unit the finding affects (Part III, Verdict Blocks), carrying the session, the diagnosis, the status and the confidence. The status is the finding's, so it can be more severe than the condition of one unit among several. The Historian covers no units, so its findings write no Incident.
+
+When a specialist's finding is not Normal but has no usable affected units, the host writes no Incident node and logs that it wrote none. It must not fall back to all the equipment the specialist covers, or to units the text mentions. A fault recorded on a healthy unit misleads every later diagnosis that reads its history. The finding itself is not lost: the audit trail still holds the session and its incident record.
 
 When the operator saves an insight from the session, the host routes it to its target: an Observation node via `record_observation`, or a specialist's memory file via `append_specialist_memory`.
 

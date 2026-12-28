@@ -114,6 +114,8 @@ What Cascade does
 
 - Dispatches Specialists in parallel when a query spans multiple process areas.
 
+- Tells each Specialist its part of the question. When a question goes to several Specialists, the host passes on the operator's question unchanged and adds which process area and units are this Specialist's part, and that its status is about those units only, whatever the question is about. The Historian covers no process area, so it gets the question alone.
+
 - Dispatches the Historian when trend context would improve diagnostic quality.
 
 - Synthesizes findings from multiple Specialists into a coherent, operator-facing response, opening an overview with a SUMMARY block (see Verdict Blocks).
@@ -407,11 +409,16 @@ Every Specialist, and the Historian, ends its response with the block below. The
 FINDINGS:
 Status: Normal | Anomaly Detected | Fault Detected
 Confidence: 0.0–1.0
+Affected units: none | names, separated by commas
 Key observations:
 - [bullet points]
 ```
 
 `Status` and `Confidence` are required. `Confidence` is a number from 0.0 to 1.0 that reflects instrumentation quality and how strongly the evidence matches a known pattern, so a finding built on suspect bindings carries a lower one. `Key observations` is optional. `Status` is exactly one of the three values. Key observations are a few one-line bullets, three to five, with no sub-bullets.
+
+`Affected units` is optional. It names every unit the Specialist covers whose own condition is not Normal, including a unit with no live reading (see Old readings), by its name or ID in topology.yaml. A healthy unit is not listed, even if the analysis mentions it. A unit whose own readings are abnormal is listed, even if the cause is elsewhere. When `Status` is Normal, the value is `none`.
+
+The block has one status for all the units it lists: the most severe among them. When their conditions differ, the key observations say which unit has which.
 
 The block comes last, after the reasoning and evidence it summarizes. It is a summary of the analysis, not a place for it.
 
@@ -459,7 +466,13 @@ A conformant parser reads both blocks by these rules, which accept what models a
 
 - A status matches its canonical spelling case-insensitively, ignoring markdown bold and a trailing period. Text after a recognized status, such as `Normal (recovered from an earlier fault episode)`, is a qualifier: the status is `Normal`, and the qualifier is not part of it. A block whose status is any other value is not a verdict.
 
-The parsed verdict carries the block kind, status, any qualifier written after the status, confidence (FINDINGS), overview (SUMMARY), the top-level bullet points, and the exact block text, so a reader holding the response can show the prose without repeating the block.
+- Names in `Affected units` are separated by commas or semicolons. Markdown, square brackets, a trailing period and a remark in parentheses are not part of a name, and a repeated name counts once. `none` or an empty value is an empty list.
+
+- A Normal verdict has no affected units, whatever the line says and also when it is missing. When any other verdict has no `Affected units` line, its affected units are *not given*, which is not the same as an empty list. The block is still valid.
+
+The parsed verdict carries the block kind, status, any qualifier written after the status, confidence and affected units (FINDINGS), overview (SUMMARY), the top-level bullet points, and the exact block text, so a reader holding the response can show the prose without repeating the block.
+
+The parser returns the affected units as the agent wrote them. The host matches each one to a unit the Specialist covers, by name or ID and ignoring case. It drops and logs a name that matches none. The names that remain are the verdict's *usable* affected units. The Historian covers no units, so its verdict never has any.
 
 ### A missing verdict
 
@@ -469,11 +482,11 @@ A follow-up turn without a block is not a missing verdict, and the host doesn't 
 
 ### Where verdicts go
 
-- **Equipment and area status.** A Specialist's FINDINGS status is the status of the equipment it covers.
+- **Equipment and area status.** A Specialist's FINDINGS status is the status of the process area it covers. The host shows that status on its usable affected units and shows the area's other units as Normal. For an affected unit the status is an upper limit, not a diagnosis: a unit with no live reading, listed beside a faulted one, is still only `Anomaly Detected`, as the key observations say. When a verdict that is not Normal has no usable affected units, the host doesn't know which units are Normal. It shows the status on the whole area and never shows a unit there as Normal on the strength of that verdict.
 
 - **Incident record.** A Specialist verdict that is not Normal produces an incident record (see The incident record). Its `status` is the verdict's status in lowercase, and its `confidence` is the FINDINGS confidence.
 
-- **Memory.** The same verdict triggers the Incident node the host writes to the knowledge graph (Part IV, The Memory Lifecycle).
+- **Memory.** The same verdict triggers the Incident nodes the host writes to the knowledge graph, one for each usable affected unit (Part IV, The Memory Lifecycle).
 
 - **Cross-plant answers.** A plant's SUMMARY verdict is what the cross-plant orchestrator receives from `diagnose_plant` (Part V).
 
