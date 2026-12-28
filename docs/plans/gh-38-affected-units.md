@@ -1,6 +1,6 @@
 # Plan: A FINDINGS block says which units are affected
 
-Issue: #38 · Status: accepted · Accepted: 2026-12-28
+Issue: #38 · Status: done · Accepted: 2026-12-28
 
 ## Intent
 A FINDINGS block says how bad things are, but not where, so Part IV has the host write an Incident
@@ -120,3 +120,11 @@ The version, changelog and implementation status notes belong to the v0.9 releas
 - `git grep -n "specialist covers" spec/` finds no text that puts an Incident on every covered unit.
 
 ## Changes during build
+- A unit whose own readings are abnormal is listed even if the cause is elsewhere. Decision 2 implies
+  it, but core's prompt excludes units that "only feel its effects", so the text says it outright.
+- The Historian covers no units, so its findings write no Incident. waterworks-ai does this already.
+- For an affected unit, the finding's status is an upper limit. Without that, a silent unit listed
+  beside a faulted one would be `Fault Detected`, which Old readings forbids.
+- The two follow-ups are filed: #39 (the incident record's `equipment` field) and
+  fieldworks-build/fieldworks-core#73 (units with no live reading, and the "effects" wording). The
+  core check moved from this build to that issue.
