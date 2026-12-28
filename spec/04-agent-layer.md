@@ -484,7 +484,7 @@ A follow-up turn without a block is not a missing verdict, and the host doesn't 
 
 - **Equipment and area status.** A Specialist's FINDINGS status is the status of the process area it covers. The host shows that status on its usable affected units and shows the area's other units as Normal. For an affected unit the status is an upper limit, not a diagnosis: a unit with no live reading, listed beside a faulted one, is still only `Anomaly Detected`, as the key observations say. When a verdict that is not Normal has no usable affected units, the host doesn't know which units are Normal. It shows the status on the whole area and never shows a unit there as Normal on the strength of that verdict.
 
-- **Incident record.** A Specialist verdict that is not Normal produces an incident record (see The incident record). Its `status` is the verdict's status in lowercase, and its `confidence` is the FINDINGS confidence. Its usable affected units go into the record's `affected_units`.
+- **Incident record.** A Specialist verdict that is not Normal produces an incident record (see The incident record). Its `status` is the verdict's status, and its `confidence` is the FINDINGS confidence. Its usable affected units go into the record's `affected_units`.
 
 - **Memory.** The same verdict triggers the Incident nodes the host writes to the knowledge graph, one for each usable affected unit (Part IV, The Memory Lifecycle).
 
@@ -747,7 +747,7 @@ In addition to the session log, FieldWorks maintains a separate incident index. 
 | `user_question` | string | yes | The operator query that initiated the session. |
 | `equipment` | string | no | Comma-separated list of the equipment instance IDs the session examined, including every affected one. Empty if none is known. |
 | `affected_units` | string | no | Comma-separated list of the equipment instance IDs the session found a problem on: the usable affected units (see Verdict Blocks) of all its findings that are not Normal, each listed once. Left out if there are none. |
-| `status` | string | yes | Diagnostic outcome: the verdict's status in lowercase (see Verdict Blocks). One of normal, anomaly detected, fault detected. |
+| `status` | string | yes | Diagnostic outcome: the verdict's status in its canonical spelling (see Verdict Blocks). One of `Normal`, `Anomaly Detected`, `Fault Detected`. |
 | `confidence` | number | yes | The FINDINGS confidence, from 0.0 to 1.0. Reflects the certainty of the finding given instrumentation quality and pattern match strength. |
 | `mode` | string | yes | Agent mode that produced the finding. One of single, multi. |
 
