@@ -484,7 +484,7 @@ A follow-up turn without a block is not a missing verdict, and the host doesn't 
 
 - **Equipment and area status.** A Specialist's FINDINGS status is the status of the process area it covers. The host shows that status on its usable affected units and shows the area's other units as Normal. For an affected unit the status is an upper limit, not a diagnosis: a unit with no live reading, listed beside a faulted one, is still only `Anomaly Detected`, as the key observations say. When a verdict that is not Normal has no usable affected units, the host doesn't know which units are Normal. It shows the status on the whole area and never shows a unit there as Normal on the strength of that verdict.
 
-- **Incident record.** A Specialist verdict that is not Normal produces an incident record (see The incident record). Its `status` is the verdict's status in lowercase, and its `confidence` is the FINDINGS confidence.
+- **Incident record.** A Specialist verdict that is not Normal produces an incident record (see The incident record). Its `status` is the verdict's status in lowercase, and its `confidence` is the FINDINGS confidence. Its usable affected units go into the record's `affected_units`.
 
 - **Memory.** The same verdict triggers the Incident nodes the host writes to the knowledge graph, one for each usable affected unit (Part IV, The Memory Lifecycle).
 
@@ -738,14 +738,15 @@ Logged once per session when Cascade returns the synthesized response to the ope
 
 ### The incident record
 
-In addition to the session log, FieldWorks maintains a separate incident index. Each session that produces a finding of diagnostic significance generates an incident record. The incident record is a summary artifact. It provides a high-level index of what was found, on which equipment, at what confidence, without requiring a reader to pars the full session log.
+In addition to the session log, FieldWorks maintains a separate incident index. Each session that produces a finding of diagnostic significance generates an incident record. The incident record is a summary artifact. It provides a high-level index of what was found, on which equipment, at what confidence, without requiring a reader to parse the full session log.
 
 | Field | Type | Required | Description |
 |:---|:---|:---|:---|
 | `session_id` | string | yes | References the full session log for this incident. |
 | `ts` | string | yes | Timestamp of the session that produced this incident. |
 | `user_question` | string | yes | The operator query that initiated the session. |
-| `equipment` | string | no | Comma-separated list of equipment instance IDs implicated in the finding. Empty if no specific equipment was identified |
+| `equipment` | string | no | Comma-separated list of the equipment instance IDs the session examined, including every affected one. Empty if none is known. |
+| `affected_units` | string | no | Comma-separated list of the equipment instance IDs the session found a problem on: the usable affected units (see Verdict Blocks) of all its findings that are not Normal, each listed once. Left out if there are none. |
 | `status` | string | yes | Diagnostic outcome: the verdict's status in lowercase (see Verdict Blocks). One of normal, anomaly detected, fault detected. |
 | `confidence` | number | yes | The FINDINGS confidence, from 0.0 to 1.0. Reflects the certainty of the finding given instrumentation quality and pattern match strength. |
 | `mode` | string | yes | Agent mode that produced the finding. One of single, multi. |
@@ -758,6 +759,7 @@ In addition to the session log, FieldWorks maintains a separate incident index. 
       "ts": "2026-06-02T16:03:49.728265+00:00",
       "user_question": "give me a health overview of the plant",
       "equipment": "Chlorine_01,UV_01,RawWater_02,HighService_02",
+      "affected_units": "Chlorine_01,UV_01",
       "status": "Anomaly Detected",
       "confidence": 0.78,
       "mode": "multi"
@@ -765,6 +767,12 @@ In addition to the session log, FieldWorks maintains a separate incident index. 
   ]
 }
 ```
+
+A session examines a unit when it reads the unit's current values or history, by any call, including one that reads many units at once. `equipment` always includes every unit in `affected_units`.
+
+A record without `affected_units` doesn't say which units were affected. Either no finding named usable units, or the record is older than the field. A list can also be incomplete, because one finding of several may not have named its units. A reader must not take a missing field, or a unit's absence from the list, as proof that the unit was healthy. The session log holds the findings themselves.
+
+A host doesn't rewrite existing records to add the field. They are part of the audit trail.
 
 ### Reading a multi-agent session
 

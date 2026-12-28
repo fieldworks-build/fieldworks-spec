@@ -1,6 +1,6 @@
 # Plan: Say which units an incident record's equipment field lists
 
-Issue: #39 · Status: accepted · Accepted: 2026-12-28
+Issue: #39 · Status: done · Accepted: 2026-12-28
 
 ## Intent
 Part III says an incident record's `equipment` lists units "implicated in the finding", which can mean
@@ -76,3 +76,5 @@ The version, changelog and status notes belong to the v0.9 release PR, with #38.
   one with units; a finding without units; a whole-tree read that finds a fault; an older record.
 
 ## Changes during build
+- The definition of an examined unit is below the example, not in the `equipment` row: the longer row
+  split across two PDF pages.
