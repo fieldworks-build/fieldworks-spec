@@ -492,7 +492,7 @@ A follow-up turn without a block is not a missing verdict, and the host doesn't 
 
 > **IMPLEMENTATION STATUS**
 >
-> *fieldworks-core provides both templates and the parser as `fieldworks.agents.verdict` as of 1.5.0, and its specialist and orchestrator prompt builders embed the blocks. 1.8.0 implements the v0.6 parsing rules: streaming close, status qualifiers (as `status_note`) and nested bullets. 1.9.0 adds `FOLLOW_UP_INSTRUCTION`, which a host sends on a follow-up turn, and waterworks-ai 3.8.0 sends it. Streaming detection and the missing-FINDINGS retry are host behavior: the waterworks-ai reference implementation emits each verdict as a stream event as soon as its block completes, and makes one constrained follow-up call when FINDINGS is missing.*
+> *fieldworks-core provides both templates and the parser as `fieldworks.agents.verdict` as of 1.5.0, and its specialist and orchestrator prompt builders embed the blocks. 1.8.0 implements the v0.6 parsing rules: streaming close, status qualifiers (as `status_note`) and nested bullets. 1.9.0 adds `FOLLOW_UP_INSTRUCTION`, which a host sends on a follow-up turn, and waterworks-ai 3.8.0 sends it. 1.13.0 adds the `Affected units` line, which `parse()` returns as `units`, and `specialist_question()`, which adds a Specialist's part to the operator's question. Smaller models follow that note next to the question, but not reliably from the system prompt. waterworks-ai 3.10.0 uses both. Streaming detection and the missing-FINDINGS retry are host behavior: the waterworks-ai reference implementation emits each verdict as a stream event as soon as its block completes, and makes one constrained follow-up call when FINDINGS is missing.*
 
 ## Trust Mode
 
@@ -784,7 +784,7 @@ The full session spans from 16:03:49 to 16:04:30. 41 seconds from query to synth
 
 The waterworks-ai reference implementation uses the audit format defined in this section. It is a single-file JSONL log appended to on every session event, with a companion incidents index updated on every session that produces a diagnostic finding.
 
-The field names and structure defined here are the authoritative contract. The waterworks-ai implementation is conformant. Deployments building on FieldWorks should use the same format.
+The field names and structure defined here are the authoritative contract. As of 3.10.0, waterworks-ai's incident records don't yet follow the v0.9 rules for `equipment` and `affected_units` (see Compatibility in Versioning). Deployments building on FieldWorks should use the same format.
 
 > A note on evolution: the current audit format captures the diagnostic path fully. The action path fields — operator_id, approval events, Millwright write confirmations — will be added as the action path is implemented in the framework. The schema is additive; existing log consumers will not break when new event types are added.
 
