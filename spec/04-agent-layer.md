@@ -454,15 +454,17 @@ A Specialist that Cascade dispatches for a diagnosis is not on a follow-up turn,
 
 A conformant parser reads both blocks by these rules, which accept what models actually write:
 
-- A block starts at a line holding only `FINDINGS:` or `SUMMARY:`. Labels are case-insensitive and may be wrapped in markdown bold (`**Status:**`).
+- A block starts at a line holding only `FINDINGS:` or `SUMMARY:`. That line may be a markdown heading: one to six `#`, then a space, as in `## FINDINGS:`. Labels are case-insensitive and may be wrapped in markdown bold (`**Status:**`).
 
-- Field lines follow the header. One blank line may sit between the fields and the bullet list. A line indented deeper than the list's first bullet belongs to the bullet above it: a nested bullet is part of the block but not a point, and wrapped text continues its bullet. Any other blank line, or an unindented line that is neither a field nor a bullet, ends the block.
+- Field lines follow the header, then the bullet list, which starts at its label, `Key observations:` or `Key points:`. A line indented deeper than the list's first bullet belongs to the bullet above it: a nested bullet is part of the block but not a point, and wrapped text continues its bullet. An unindented line that is neither a field nor a bullet ends the block.
+
+- Until the list starts, one blank line may come before a field line or before the list's label. The field must belong to that kind of block, and the block must not have it yet. Any other blank line ends the block, including a second one in a row and one after the list's label.
 
 - A block missing a required field is not a verdict.
 
 - If a response holds more than one complete block, the last one is the verdict.
 
-- While a response is still streaming, a block counts only once a complete line after it closes it, so a half-written list is never reported. The line still being written never closes a block, and a blank line before the bullet list waits for the line after it, which may begin the list. At the end of the response, the end of the text closes it too.
+- While a response is still streaming, a block counts only once a complete line after it closes it, so a half-written list is never reported. The line still being written never closes a block, and a blank line before the list's label waits for the line after it, which may continue the block. At the end of the response, the end of the text closes it too.
 
 - A status matches its canonical spelling case-insensitively, ignoring markdown bold and a trailing period. Text after a recognized status, such as `Normal (recovered from an earlier fault episode)`, is a qualifier: the status is `Normal`, and the qualifier is not part of it. A block whose status is any other value is not a verdict.
 

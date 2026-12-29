@@ -1,6 +1,6 @@
 # Plan: Accept a verdict under a markdown heading or with blank lines between fields
 
-Issue: #44 · Status: accepted · Accepted: 2026-12-29
+Issue: #44 · Status: done · Accepted: 2026-12-29
 
 ## Intent
 Part III's parsing rules refuse two complete forms that Haiku 4.5 wrote in 9 of 1,091 test answers: a header written as a markdown heading, and a blank line after the header or a field. The host must then ask again, and if that fails the Specialist's status is unknown. The rules should accept both forms and say exactly where a blank line may come, so that conformant parsers agree.
@@ -16,7 +16,7 @@ Part III's parsing rules refuse two complete forms that Haiku 4.5 wrote in 9 of 
 
   > Field lines follow the header, then the bullet list, which starts at its label, `Key observations:` or `Key points:`. A line indented deeper than the list's first bullet belongs to the bullet above it: a nested bullet is part of the block but not a point, and wrapped text continues its bullet. An unindented line that is neither a field nor a bullet ends the block.
 
-  > One blank line may come before a field line or before the list's label. The field must belong to that kind of block, and the block must not have it yet. Any other blank line ends the block, including a second one in a row and one after the list's label.
+  > Until the list starts, one blank line may come before a field line or before the list's label. The field must belong to that kind of block, and the block must not have it yet. Any other blank line ends the block, including a second one in a row and one after the list's label.
 
 - **Streaming** (fifth bullet), replace its second sentence with:
 
@@ -62,3 +62,5 @@ The templates, the Status section and "A missing verdict" don't change. The vers
 - No core test covers a blank line after the list's label, so a one-off run against 1.13.1 shows it: the verdict is valid and has no points. The PR gives the output.
 
 ## Changes during build
+- Added "Until the list starts" to the blank-line rule. Without it, the rule also allowed a blank line before a missing field after the bullets, where core 1.13.1 ends the block.
+- `scripts/verify.sh`: links OK, PDF built, `VERIFY OK`. PDF pages 57–58 render cleanly. All 79 tests in core's `tests/test_verdict.py` pass at v1.13.1.
